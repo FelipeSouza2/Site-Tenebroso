@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FazPraMim — Peça ajuda. Alguém resolve pra você.</title>
+  <meta name="description"
+    content="Precisa de ajuda com planilha, currículo, convite ou edição? Peça e alguém resolve pra você em minutos. Simples assim.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- TELA DE LOGIN / CADASTRO (MODAL OCULTO POR PADRÃO) -->
+  <div id="modalAuth" class="modal-overlay hidden">
+    <div class="auth-card">
+      <button class="modal-close auth-modal-close" id="btnCloseAuthModal"><i class="fa-solid fa-xmark"></i></button>
+      <div class="auth-logo">
+        <i class="fa-solid fa-bolt"></i>
+        <span>FazPraMim</span>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">Entrar</button>
+        <button class="auth-tab" data-auth="register">Criar conta</button>
+      </div>
+
+      <!-- FORMULÁRIO DE LOGIN -->
+      <form id="formLogin" class="auth-form">
+        <div class="form-group">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <div class="form-group">
+          <label>Entrar como:</label>
+          <div class="role-select-group role-select-compact">
+            <label class="role-option active" data-role="client">
+              <input type="radio" name="loginRole" value="client" checked>
+              <div class="role-option-content">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+                <strong>Cliente</strong>
+              </div>
+            </label>
+            <label class="role-option" data-role="maker">
+              <input type="radio" name="loginRole" value="maker">
+              <div class="role-option-content">
+                <i class="fa-solid fa-pen-ruler"></i>
+                <strong>Ajudante</strong>
+              </div>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+        <a href="#" class="auth-link">Esqueci minha senha</a>
+      </form>
+
+      <!-- FORMULÁRIO DE CADASTRO -->
+      <form id="formRegister" class="auth-form hidden">
+        <div class="form-group">
+          <label for="regName">Seu nome</label>
+          <input type="text" id="regName" placeholder="Como quer ser chamado?" required>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">E-mail</label>
+          <input type="email" id="regEmail" placeholder="seu@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Crie uma senha</label>
+          <input type="password" id="regPassword" placeholder="Mínimo 6 caracteres" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label>O que você quer fazer aqui?</label>
+          <div class="role-select-group">
+            <label class="role-option active" data-role="client">
+              <input type="radio" name="regRole" value="client" checked>
+              <div class="role-option-content">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+                <strong>Preciso de ajuda</strong>
+                <span>Quero pedir tarefas</span>
+              </div>
+            </label>
+            <label class="role-option" data-role="maker">
+              <input type="radio" name="regRole" value="maker">
+              <div class="role-option-content">
+                <i class="fa-solid fa-pen-ruler"></i>
+                <strong>Quero ajudar</strong>
+                <span>Quero fazer tarefas e ganhar</span>
+              </div>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Criar minha conta grátis</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="app" class="app-shell">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <div class="brand" id="brandLogo">
+            <i class="fa-solid fa-bolt brand-icon"></i>
+            <span class="brand-name">FazPraMim</span>
+          </div>
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Buscar pedidos..." autocomplete="off">
+          </div>
+        </div>
+
+        <nav class="topbar-nav">
+          <button class="topbar-nav-item active" data-nav="feed" id="navFeed">
+            <i class="fa-solid fa-house"></i>
+            <span>Feed</span>
+          </button>
+          <button class="topbar-nav-item" data-nav="chat-list" id="navChat">
+            <i class="fa-solid fa-comments"></i>
+            <span>Conversas</span>
+            <span class="nav-badge hidden" id="unreadBadge">1</span>
+          </button>
+          <button class="topbar-nav-item" data-nav="wallet" id="navWallet">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Carteira</span>
+          </button>
+          <button class="topbar-nav-item" data-nav="notif" id="navNotif">
+            <i class="fa-regular fa-bell"></i>
+            <span>Alertas</span>
+            <span class="nav-dot"></span>
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <!-- GUEST MENU -->
+          <div id="guestMenu" class="guest-menu">
+            <button class="btn btn-ghost btn-sm" id="btnTopLogin"><i class="fa-solid fa-right-to-bracket"></i>
+              Entrar</button>
+            <button class="btn btn-primary btn-sm" id="btnTopRegister"><i class="fa-solid fa-user-plus"></i> Criar
+              conta</button>
+          </div>
+          <!-- USER MENU -->
+          <div class="user-menu-wrapper">
+            <div class="user-menu hidden" id="btnProfile">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
+                alt="Avatar" id="headerUserAvatar" class="topbar-avatar">
+              <div class="user-menu-text">
+                <span class="user-menu-name" id="topbarUserName">Mariana</span>
+                <span class="user-menu-role" id="topbarUserRole">Cliente</span>
+              </div>
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="profile-dropdown hidden" id="profileDropdown">
+              <button class="dropdown-item" id="dropdownProfile"><i class="fa-solid fa-user"></i> Meu Perfil</button>
+              <button class="dropdown-item" id="dropdownMyOrders"><i class="fa-solid fa-clipboard-list"></i> Meus Pedidos</button>
+              <button class="dropdown-item" id="dropdownSettings"><i class="fa-solid fa-gear"></i> Configurações</button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item dropdown-logout" id="dropdownLogout"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- LAYOUT PRINCIPAL 3 COLUNAS -->
+    <div class="main-layout">
+
+      <!-- COLUNA ESQUERDA -->
+      <aside class="sidebar-left">
+        <div class="profile-card-mini">
+          <div class="profile-cover"></div>
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
+            alt="Avatar" class="profile-avatar" id="sidebarAvatar">
+          <h3 id="sidebarUserName">Visitante</h3>
+          <p id="sidebarUserRole">Convidado</p>
+          <div class="profile-stats">
+            <div><strong id="sidebarOrderCount">0</strong><span>Pedidos</span></div>
+            <div><strong id="sidebarRating">5.0</strong><span>Avaliação</span></div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="sidebar-link active" data-nav="feed">
+            <i class="fa-solid fa-border-all"></i> Feed de Pedidos
+          </button>
+          <button class="sidebar-link" data-nav="my-orders">
+            <i class="fa-solid fa-clipboard-list"></i> Meus Pedidos
+          </button>
+          <button class="sidebar-link" data-nav="wallet">
+            <i class="fa-solid fa-wallet"></i> Carteira
+            <span class="sidebar-value" id="sidebarBalance">R$ 0</span>
+          </button>
+          <button class="sidebar-link" data-nav="settings">
+            <i class="fa-solid fa-gear"></i> Configurações
+          </button>
+        </nav>
+
+        <div class="sidebar-section">
+          <h4>Categorias</h4>
+          <div class="sidebar-categories" id="sidebarCategories">
+            <button class="cat-link active" data-category="all">Todos</button>
+            <button class="cat-link" data-category="convites">Convites</button>
+            <button class="cat-link" data-category="curriculos">Currículos</button>
+            <button class="cat-link" data-category="design">Design</button>
+            <button class="cat-link" data-category="redes">Redes Sociais</button>
+            <button class="cat-link" data-category="edicao">Ed. de Fotos</button>
+            <button class="cat-link" data-category="videos">Vídeos</button>
+            <button class="cat-link" data-category="escrita">Escrita</button>
+            <button class="cat-link" data-category="planilhas">Planilhas</button>
+            <button class="cat-link" data-category="outros">Outros</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- COLUNA CENTRAL — FEED -->
+      <main class="feed-column">
+
+        <!-- ============ HERO DE BOAS-VINDAS (VISITANTE) ============ -->
+        <section class="hero-welcome" id="heroWelcome">
+          <div class="hero-welcome-bg">
+            <div class="hero-content">
+              <div class="hero-badge"><i class="fa-solid fa-bolt"></i> Simples assim</div>
+              <h1>Precisa de ajuda com algo no computador?</h1>
+              <p class="hero-subtitle">Peça e alguém resolve pra você — em minutos. Sem complicação.</p>
+
+              <div class="hero-examples">
+                <button class="hero-example-card" data-template="planilhas">
+                  <div class="hero-example-icon"><i class="fa-solid fa-table-cells-large"></i></div>
+                  <span>Arrumar planilha</span>
+                </button>
+                <button class="hero-example-card" data-template="curriculos">
+                  <div class="hero-example-icon"><i class="fa-solid fa-file-lines"></i></div>
+                  <span>Fazer currículo</span>
+                </button>
+                <button class="hero-example-card" data-template="convites">
+                  <div class="hero-example-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                  <span>Criar convite</span>
+                </button>
+                <button class="hero-example-card" data-template="edicao">
+                  <div class="hero-example-icon"><i class="fa-solid fa-image"></i></div>
+                  <span>Editar fotos</span>
+                </button>
+              </div>
+
+              <button class="btn btn-cta-hero" id="btnHeroCta">
+                <i class="fa-solid fa-paper-plane"></i> Pedir ajuda agora
+              </button>
+
+              <div class="hero-trust-bar">
+                <span><i class="fa-solid fa-shield-halved"></i> Só paga se gostar do resultado</span>
+                <span><i class="fa-solid fa-users"></i> +200 pessoas já foram ajudadas</span>
+                <span><i class="fa-solid fa-clock"></i> Resposta em minutos</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BARRA DE NOVO PEDIDO -->
+        <div class="compose-bar" id="composeBar">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt=""
+            class="compose-avatar" id="composeAvatar">
+          <button class="compose-input" id="btnOpenCreate">Preciso de ajuda com...</button>
+          <div class="compose-actions">
+            <button class="compose-action" id="btnComposeAttach"><i class="fa-solid fa-image"></i> Imagem /
+              Arquivo</button>
+            <button class="compose-action" id="btnComposeUrgent"><i class="fa-solid fa-bolt"></i> Urgente</button>
+          </div>
+        </div>
+
+        <!-- TABS DO FEED -->
+        <div class="feed-tabs">
+          <button class="tab-btn active" data-tab="recent">Recentes</button>
+          <button class="tab-btn" data-tab="urgent">Urgentes</button>
+          <button class="tab-btn" data-tab="makers">Ajudantes Disponíveis</button>
+        </div>
+
+        <!-- FEED DE PEDIDOS -->
+        <section class="feed-list" id="feedGrid">
+          <!-- Cards injetados via JS -->
+        </section>
+
+        <!-- LISTA DE AJUDANTES -->
+        <section class="feed-list hidden" id="makersGrid"></section>
+
+      </main>
+
+      <!-- COLUNA DIREITA -->
+      <aside class="sidebar-right">
+
+        <!-- PROVA SOCIAL — CONTADOR AO VIVO -->
+        <div class="widget widget-stats-live">
+          <div class="stats-live-row">
+            <div class="stat-live-item">
+              <strong id="statsWeeklyCount">127</strong>
+              <span>pedidos resolvidos esta semana</span>
+            </div>
+            <div class="stat-live-item">
+              <strong id="statsAvgTime">38 min</strong>
+              <span>tempo médio de resposta</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AJUDANTES EM DESTAQUE -->
+        <div class="widget">
+          <div class="widget-header-flex">
+            <h4>Ajudantes disponíveis</h4>
+            <span class="online-pill" id="onlineMakersBadge"><i class="fa-solid fa-circle pulse-dot"></i> <strong
+                id="onlineMakersCount">0</strong> online</span>
+          </div>
+          <div class="maker-filter-tabs">
+            <button class="maker-filter-tab active" data-maker-filter="online">Online agora</button>
+            <button class="maker-filter-tab" data-maker-filter="all">Todos</button>
+          </div>
+          <div id="sidebarMakers">
+            <!-- Injetado via JS -->
+          </div>
+        </div>
+
+        <!-- PROVA SOCIAL — DEPOIMENTOS -->
+        <div class="widget widget-testimonials">
+          <h4><i class="fa-solid fa-star" style="color: #F59E0B;"></i> O que estão dizendo</h4>
+          <div class="testimonial-carousel" id="testimonialCarousel">
+            <!-- Injetado via JS -->
+          </div>
+        </div>
+
+        <!-- SELO DE GARANTIA -->
+        <div class="widget widget-guarantee">
+          <div class="guarantee-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div>
+              <strong>Satisfação garantida</strong>
+              <p>Seu dinheiro fica seguro com a gente. Se não gostar do resultado, devolvemos — sem perguntas.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="widget widget-footer">
+          <span>FazPraMim © 2026</span>
+          <a href="#">Termos</a>
+          <a href="#">Privacidade</a>
+          <a href="#">Ajuda</a>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- BOTÃO FAB MOBILE -->
+    <button class="fab-btn" id="fabCreate"><i class="fa-solid fa-plus"></i></button>
+
+    <!-- NAV MOBILE (BOTTOM BAR) -->
+    <nav class="mobile-nav">
+      <button class="mob-nav-item active" data-nav="feed"><i class="fa-solid fa-house"></i><span>Feed</span></button>
+      <button class="mob-nav-item" data-nav="chat-list"><i class="fa-solid fa-comments"></i><span>Chats</span></button>
+      <button class="mob-nav-item mob-nav-center" id="navCenterCreate">
+        <div class="mob-nav-plus"><i class="fa-solid fa-plus"></i></div>
+      </button>
+      <button class="mob-nav-item" data-nav="wallet"><i class="fa-solid fa-wallet"></i><span>Carteira</span></button>
+      <button class="mob-nav-item" data-nav="profile"><i class="fa-solid fa-user"></i><span>Perfil</span></button>
+    </nav>
+
+  </div>
+
+  <!-- ==================== MODAIS ==================== -->
+
+  <!-- MODAL: WIZARD CRIAR PEDIDO (3 ETAPAS) -->
+  <div class="modal-overlay hidden" id="modalCreateRequest">
+    <div class="modal-card modal-card-lg wizard-modal">
+      <div class="modal-header">
+        <h2 id="wizardTitle">O que você precisa?</h2>
+        <button class="modal-close" id="btnCloseCreateModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- BARRA DE PROGRESSO DO WIZARD -->
+      <div class="wizard-progress">
+        <div class="wizard-step active" data-step="1">
+          <div class="wizard-step-dot">1</div>
+          <span>O que precisa</span>
+        </div>
+        <div class="wizard-step-line"></div>
+        <div class="wizard-step" data-step="2">
+          <div class="wizard-step-dot">2</div>
+          <span>Detalhes</span>
+        </div>
+        <div class="wizard-step-line"></div>
+        <div class="wizard-step" data-step="3">
+          <div class="wizard-step-dot">3</div>
+          <span>Enviar</span>
+        </div>
+      </div>
+
+      <form id="formCreateRequest">
+
+        <!-- ETAPA 1: TEMPLATES + CATEGORIA -->
+        <div class="wizard-page active" id="wizardPage1">
+          <div class="wizard-page-body">
+            <p class="wizard-instruction">Escolha o que mais parece com o que você precisa:</p>
+
+            <div class="template-grid" id="templateGrid">
+              <!-- Injetados via JS -->
+            </div>
+
+            <div class="template-or-divider">
+              <span>ou descreva com suas palavras</span>
+            </div>
+
+            <div class="form-group">
+              <input type="text" id="reqTitle" placeholder="Ex: Preciso arrumar uma planilha bagunçada" maxlength="80">
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-ghost" id="btnCancelCreate">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="wizardNext1">
+              Próximo <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ETAPA 2: DETALHES + PRAZO + MÍDIA -->
+        <div class="wizard-page" id="wizardPage2">
+          <div class="wizard-page-body">
+
+            <!-- PRAZO -->
+            <div class="form-group">
+              <label>Pra quando você precisa?</label>
+              <div class="deadline-buttons" id="deadlineButtons">
+                <button type="button" class="deadline-btn active" data-deadline="30 minutos">
+                  <i class="fa-solid fa-bolt"></i> Agora! <small>(30 min)</small>
+                </button>
+                <button type="button" class="deadline-btn" data-deadline="1 hora">
+                  <i class="fa-solid fa-fire"></i> 1 hora
+                </button>
+                <button type="button" class="deadline-btn" data-deadline="Hoje">
+                  <i class="fa-regular fa-clock"></i> Hoje
+                </button>
+                <button type="button" class="deadline-btn" data-deadline="Sem pressa">
+                  <i class="fa-regular fa-calendar"></i> Sem pressa
+                </button>
+              </div>
+            </div>
+
+            <!-- DESCRIÇÃO -->
+            <div class="form-group">
+              <div class="form-label-row">
+                <label for="reqDescription">Explique melhor (opcional)</label>
+                <button type="button" class="btn-ai-sparkle" id="btnAiSuggest">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> IA me ajuda
+                </button>
+              </div>
+              <textarea id="reqDescription" rows="3"
+                placeholder="Descreva com suas palavras o que precisa, ou grave um áudio abaixo..."></textarea>
+
+              <!-- BOX DE SUGESTÃO DE IA -->
+              <div class="ai-suggestion-card hidden" id="aiSuggestionBox">
+                <div class="ai-suggestion-header">
+                  <i class="fa-solid fa-robot"></i>
+                  <span>Sugestão da IA:</span>
+                </div>
+                <div class="ai-suggestion-content" id="aiSuggestedText"></div>
+                <div class="ai-suggestion-actions">
+                  <button type="button" class="btn btn-success btn-sm" id="btnAcceptAi"><i
+                      class="fa-solid fa-check"></i>
+                    Usar essa</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnRejectAi"><i class="fa-solid fa-xmark"></i>
+                    Não, obrigado</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- MÍDIA -->
+            <div class="media-inputs-grid">
+              <div class="media-input-block">
+                <label class="input-sublabel"><i class="fa-solid fa-microphone"></i> Prefere falar?</label>
+                <div class="audio-recorder-ui">
+                  <button type="button" class="btn-rec" id="btnRecordAudio">
+                    <i class="fa-solid fa-microphone"></i> <span id="recBtnText">Gravar áudio</span>
+                  </button>
+                  <span class="rec-timer hidden" id="recTimer">🔴 00:00</span>
+                  <div class="audio-player-preview hidden" id="audioPreviewArea">
+                    <audio id="reqAudioPlayer" controls></audio>
+                    <button type="button" class="btn-delete-audio" id="btnDeleteAudio" title="Remover áudio"><i
+                        class="fa-solid fa-trash"></i></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="media-input-block">
+                <label class="input-sublabel"><i class="fa-solid fa-paperclip"></i> Tem um arquivo?</label>
+                <div class="file-upload-zone" id="reqFileDropzone">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <span>Clique para enviar (Excel, PDF, imagens...)</span>
+                  <input type="file" id="reqFileInput" multiple accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.png,.jpg,.jpeg"
+                    class="hidden">
+                </div>
+                <div class="file-chips-list" id="attachedFilesList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-ghost" id="wizardBack2">
+              <i class="fa-solid fa-arrow-left"></i> Voltar
+            </button>
+            <button type="button" class="btn btn-primary" id="wizardNext2">
+              Próximo <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ETAPA 3: PREÇO + RESUMO + ENVIO -->
+        <div class="wizard-page" id="wizardPage3">
+          <div class="wizard-page-body">
+
+            <!-- RESUMO DO PEDIDO -->
+            <div class="wizard-summary" id="wizardSummary">
+              <!-- Preenchido via JS -->
+            </div>
+
+            <div class="form-group">
+              <label for="reqPrice">Quanto você quer pagar?</label>
+              <div class="price-slider-area">
+                <div class="price-display-big" id="priceDisplayBig">R$ 40</div>
+                <input type="range" id="reqPriceSlider" min="10" max="200" step="5" value="40" class="price-slider">
+                <div class="price-slider-labels">
+                  <span>R$ 10</span>
+                  <span class="price-suggestion" id="priceSuggestion">💡 Sugerido: R$ 40</span>
+                  <span>R$ 200</span>
+                </div>
+              </div>
+              <input type="hidden" id="reqPrice" value="40">
+              <input type="hidden" id="reqCategory" value="">
+              <input type="hidden" id="reqDeadline" value="30 minutos">
+              <span class="form-hint">
+                <i class="fa-solid fa-shield-halved"></i> Você só paga se gostar do resultado. Dinheiro seguro com a
+                gente.
+              </span>
+            </div>
+
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-ghost" id="wizardBack3">
+              <i class="fa-solid fa-arrow-left"></i> Voltar
+            </button>
+            <button type="submit" class="btn btn-cta-submit">
+              <i class="fa-solid fa-paper-plane"></i> Enviar meu pedido! ✨
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BUSCANDO AJUDANTE (PÓS-CRIAÇÃO) -->
+  <div class="modal-overlay hidden" id="modalSearching">
+    <div class="modal-card modal-searching">
+      <div class="searching-animation">
+        <div class="searching-rings">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <div class="searching-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+        </div>
+        <h2 id="searchingTitle">Buscando ajudantes...</h2>
+        <p id="searchingSubtitle">Estamos procurando alguém para te ajudar. Fique tranquilo!</p>
+        <div class="searching-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHAT -->
+  <div class="modal-overlay hidden" id="modalChat">
+    <div class="chat-modal">
+      <div class="chat-header">
+        <button class="chat-back" id="btnCloseChat"><i class="fa-solid fa-arrow-left"></i></button>
+        <img src="" alt="" id="chatPartnerAvatar" class="chat-avatar">
+        <div class="chat-header-info">
+          <h3 id="chatPartnerName">Ajudante</h3>
+          <span class="chat-status"><i class="fa-solid fa-circle"></i> Online agora</span>
+        </div>
+
+        <div class="chat-live-actions">
+          <button type="button" class="chat-action-badge voice" id="btnStartVoiceCall" title="Chamada de Voz">
+            <i class="fa-solid fa-phone"></i> Voz
+          </button>
+          <button type="button" class="chat-action-badge screen" id="btnStartScreenShare" title="Compartilhar sua tela">
+            <i class="fa-solid fa-desktop"></i> Tela
+          </button>
+        </div>
+      </div>
+
+      <!-- BARRA DE PROGRESSO DO PEDIDO -->
+      <div class="chat-progress-bar" id="chatProgressBar">
+        <div class="progress-step completed"><i class="fa-solid fa-check"></i> Aceito</div>
+        <div class="progress-step active"><i class="fa-solid fa-comments"></i> Conversando</div>
+        <div class="progress-step"><i class="fa-solid fa-hammer"></i> Trabalhando</div>
+        <div class="progress-step"><i class="fa-solid fa-circle-check"></i> Pronto!</div>
+      </div>
+
+      <div class="chat-escrow-bar" id="chatOrderBanner">
+        <div>
+          <span class="escrow-label">Pedido:</span>
+          <strong id="chatOrderTitle">—</strong>
+        </div>
+        <div class="escrow-right">
+          <span class="escrow-price" id="chatOrderPrice">R$ 0</span>
+          <button class="btn btn-success btn-sm" id="btnApproveDelivery">
+            <i class="fa-solid fa-check"></i> Aprovar e Pagar
+          </button>
+          <button class="btn btn-primary btn-sm hidden" id="btnDeliverWork">
+            <i class="fa-solid fa-paper-plane"></i> Entregar Trabalho
+          </button>
+        </div>
+      </div>
+
+      <!-- SESSÃO AO VIVO -->
+      <div class="live-session-container hidden" id="liveSessionOverlay">
+        <div class="live-session-header">
+          <div class="live-status-tag">
+            <span class="pulse-red"></span>
+            <strong id="liveSessionTitle">Sessão ao Vivo</strong>
+          </div>
+          <span class="live-timer" id="liveSessionTimer">00:00</span>
+        </div>
+        <div class="live-screen-viewport" id="liveViewport">
+          <div class="simulated-shared-screen" id="simulatedScreen">
+            <div class="mock-excel-bar">
+              <span class="excel-icon"><i class="fa-solid fa-file-excel"></i></span>
+              <span id="screenDocTitle">Planilha_Resolucao.xlsx — Tela Compartilhada</span>
+              <span class="live-badge">AO VIVO</span>
+            </div>
+            <div class="mock-excel-grid">
+              <div class="excel-col-header"><span></span><span>A</span><span>B</span><span>C</span><span>D</span>
+              </div>
+              <div class="excel-row"><span class="rh">1</span><span class="cell header">Cliente</span><span
+                  class="cell header">Status</span><span class="cell header">Valor</span><span
+                  class="cell header">Total</span></div>
+              <div class="excel-row"><span class="rh">2</span><span class="cell">João Silva</span><span
+                  class="cell green-txt">OK</span><span class="cell">R$ 150</span><span class="cell active-edit"
+                  id="mockCellFormula">=SOMA(C2:C5)</span></div>
+              <div class="excel-row"><span class="rh">3</span><span class="cell">Maria Souza</span><span
+                  class="cell green-txt">OK</span><span class="cell">R$ 280</span><span class="cell">R$ 430</span>
+              </div>
+              <div class="excel-row"><span class="rh">4</span><span class="cell">Carlos Lima</span><span
+                  class="cell orange-txt">Pendente</span><span class="cell">R$ 90</span><span class="cell">R$
+                  520</span>
+              </div>
+              <div class="mock-cursor" id="mockCursor">
+                <i class="fa-solid fa-arrow-pointer"></i>
+                <span class="cursor-label" id="cursorPartnerName">Ajudante (Gabriel)</span>
+              </div>
+            </div>
+          </div>
+          <div class="live-audio-waves" id="liveAudioWaves">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <span class="voice-label" id="liveSpeakerName">Voz ativa: Gabriel</span>
+          </div>
+        </div>
+        <div class="live-controls-bar">
+          <button type="button" class="live-ctrl-btn" id="btnToggleMic" title="Microfone">
+            <i class="fa-solid fa-microphone"></i> <span id="micStatusText">Mic ON</span>
+          </button>
+          <button type="button" class="live-ctrl-btn active" id="btnToggleScreen" title="Compartilhar Tela">
+            <i class="fa-solid fa-desktop"></i> <span id="screenStatusText">Tela ON</span>
+          </button>
+          <button type="button" class="live-ctrl-btn" id="btnLiveAnnotate" title="Anotar">
+            <i class="fa-solid fa-pen"></i> <span>Anotar</span>
+          </button>
+          <button type="button" class="live-ctrl-btn end-call" id="btnEndLiveSession">
+            <i class="fa-solid fa-phone-slash"></i> <span>Encerrar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessagesArea"></div>
+      <div class="chat-input">
+        <button class="chat-attach" id="btnChatAttach"><i class="fa-solid fa-paperclip"></i></button>
+        <input type="text" id="chatInputText" placeholder="Mensagem..." autocomplete="off">
+        <button class="chat-send" id="btnSendChatMessage"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CARTEIRA -->
+  <div class="modal-overlay hidden" id="modalWallet">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Carteira</h2>
+        <button class="modal-close" id="btnCloseWallet"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="wallet-cards">
+          <div class="wallet-card wallet-primary">
+            <span>Disponível para saque</span>
+            <strong id="walletAvailableDisplay">R$ 145,00</strong>
+            <button class="btn btn-light btn-sm" id="btnWithdrawPix"><i class="fa-brands fa-pix"></i> Receber via
+              PIX</button>
+          </div>
+          <div class="wallet-card">
+            <span>🔒 Reservado</span>
+            <strong id="walletEscrowDisplay">R$ 40,00</strong>
+            <small><i class="fa-solid fa-lock"></i> Esperando aprovação</small>
+          </div>
+        </div>
+        <div class="fee-notice">
+          <i class="fa-solid fa-circle-info"></i>
+          <p>Uma pequena taxa de serviço é aplicada sobre cada trabalho concluído.</p>
+        </div>
+        <h3 class="section-title">Histórico</h3>
+        <div class="tx-list" id="transactionsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL -->
+  <div class="modal-overlay hidden" id="modalProfile">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Perfil</h2>
+        <button class="modal-close" id="btnCloseProfile"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOTIFICAÇÕES -->
+  <div class="modal-overlay hidden" id="modalNotifications">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i class="fa-regular fa-bell"></i> Notificações</h2>
+        <button class="modal-close" id="btnCloseNotifications"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="notificationsList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAÇÕES -->
+  <div class="modal-overlay hidden" id="modalSettings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-gear"></i> Configurações</h2>
+        <button class="modal-close" id="btnCloseSettings"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="settingsBody">
+        <div class="settings-group">
+          <div class="setting-item">
+            <div class="setting-info">
+              <strong>Notificações por e-mail</strong>
+              <span>Receber alertas quando alguém aceitar seu pedido</span>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <strong>Sons de notificação</strong>
+              <span>Tocar som quando receber mensagem</span>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <strong>Modo escuro</strong>
+              <span>Ativar tema escuro (em breve)</span>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" disabled><span class="toggle-slider"></span></label>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <strong>Perfil visível</strong>
+              <span>Permitir que outros vejam seu perfil</span>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LISTA DE CONVERSAS -->
+  <div class="modal-overlay hidden" id="modalChatList">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-comments"></i> Conversas</h2>
+        <button class="modal-close" id="btnCloseChatList"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="chatListBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Hidden wallet badge for JS reference -->
+  <span class="hidden" id="walletBalanceDisplay">R$ 145,00</span>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
