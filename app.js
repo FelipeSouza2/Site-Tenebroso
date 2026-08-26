@@ -13,13 +13,23 @@ document.addEventListener('DOMContentLoaded', () => {
       name: 'Visitante',
       email: '',
       role: 'guest',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80'
+      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80',
+      skills: [],
+      tagline: '',
+      city: 'São Paulo, SP',
+      pixType: 'cpf',
+      pixKey: '',
+      cpf: '',
+      phone: '',
+      address: ''
     },
+    ratingState: { stars: 0, requestId: null, makerName: null },
     activeCategory: 'all',
     activeTab: 'recent',
     searchQuery: '',
     makerFilter: 'online',
     wizardStep: 1,
+    wizardBasePrice: 40,
     selectedTemplate: null,
 
     draftRequest: {
@@ -36,15 +46,6 @@ document.addEventListener('DOMContentLoaded', () => {
       chunks: []
     },
 
-    liveSession: {
-      active: false,
-      type: null,
-      timerSeconds: 0,
-      intervalId: null,
-      isMuted: false,
-      isScreenSharing: true
-    },
-
     wallet: {
       available: 145.00,
       escrow: 40.00,
@@ -59,8 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
         id: 'req_1',
         title: 'Me ajuda a arrumar essa planilha do Excel!',
         category: 'planilhas', categoryName: 'Planilhas & Excel',
-        description: 'Tenho uma planilha de vendas mensal bagunçada com erros. Preciso de alguém pra entrar em chamada de voz/tela e resolver comigo.',
-        price: 65.00, deadline: '30 minutos', isUrgent: true, isExpress: true, isLiveHelp: true,
+        description: 'Tenho uma planilha de vendas mensal bagunçada com erros de fórmulas. Preciso de alguém pra organizar os dados e deixar tudo certinho.',
+        price: 65.00, deadline: '30 minutos', isUrgent: true, isExpress: true,
         hasAudio: true, files: [{ name: 'Vendas_Julho.xlsx', size: '240 KB', type: 'excel' }],
         author: { name: 'Mariana Souza', city: 'São Paulo, SP', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80' },
         status: 'OPEN'
@@ -108,11 +109,26 @@ document.addEventListener('DOMContentLoaded', () => {
     ],
 
     makers: [
-      { id: 'm1', name: 'Gabriel Santos', tagline: 'Especialista em planilhas e chamadas ao vivo', rating: 5.0, jobs: 64, isOnline: true, statusText: 'Online agora', avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&q=80' },
-      { id: 'm2', name: 'Ana Clara', tagline: 'Convites e artes rápidas em minutos', rating: 4.9, jobs: 42, isOnline: true, statusText: 'Online agora', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80' },
-      { id: 'm3', name: 'Juliana Paes', tagline: 'Edição de fotos e currículos profissionais', rating: 4.8, jobs: 29, isOnline: true, statusText: 'Online agora', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80' },
-      { id: 'm4', name: 'Mateus Oliveira', tagline: 'Design de marcas e banners para redes sociais', rating: 4.9, jobs: 31, isOnline: false, statusText: 'Ativo há 18m', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80' },
-      { id: 'm5', name: 'Camila Torres', tagline: 'Revisão de textos e formatação de documentos', rating: 5.0, jobs: 19, isOnline: false, statusText: 'Ativo há 1h', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80' }
+      { id: 'm1', name: 'Gabriel Santos', tagline: 'Especialista em planilhas Excel e fórmulas avançadas', rating: 5.0, jobs: 64, isOnline: true, statusText: 'Online agora', avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&q=80',
+        skills: ['planilhas', 'curriculos', 'escrita'], responseTime: '12 min',
+        portfolio: [{ title: 'Planilha de Vendas Completa', desc: 'Organização de dados de vendas com dashboards e fórmulas automáticas.', category: 'planilhas' }, { title: 'Currículo Executivo', desc: 'Layout moderno com destaque para experiência gerencial.', category: 'curriculos' }],
+        reviews: [{ author: 'Maria S.', stars: 5, text: 'Resolveu minha planilha em 20 minutos. Excelente!' }, { author: 'Roberto L.', stars: 5, text: 'Super paciente e explicou tudo pelo chat e áudio. Recomendo!' }] },
+      { id: 'm2', name: 'Ana Clara', tagline: 'Convites e artes rápidas em minutos', rating: 4.9, jobs: 42, isOnline: true, statusText: 'Online agora', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80',
+        skills: ['convites', 'design', 'redes'], responseTime: '8 min',
+        portfolio: [{ title: 'Convite Safari Infantil', desc: 'Arte digital com animais e cores vibrantes para WhatsApp.', category: 'convites' }, { title: 'Logo Velas & Aroma', desc: 'Marca delicada com chama estilizada e tipografia elegante.', category: 'design' }],
+        reviews: [{ author: 'Fernanda R.', stars: 5, text: 'Convite do meu filho ficou lindo! Rápida e criativa.' }, { author: 'Beatriz L.', stars: 4, text: 'Bom trabalho, fez duas versões pra eu escolher.' }] },
+      { id: 'm3', name: 'Juliana Paes', tagline: 'Edição de fotos e currículos profissionais', rating: 4.8, jobs: 29, isOnline: true, statusText: 'Online agora', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80',
+        skills: ['edicao', 'curriculos', 'design'], responseTime: '15 min',
+        portfolio: [{ title: 'Edição de Fotos de Produtos', desc: 'Remoção de fundo e ajuste de cores para e-commerce.', category: 'edicao' }, { title: 'Currículo Criativo', desc: 'Design moderno com infográficos para área de marketing.', category: 'curriculos' }],
+        reviews: [{ author: 'Lucas M.', stars: 5, text: 'Minhas fotos ficaram profissionais. Muito talentosa!' }, { author: 'Carlos E.', stars: 5, text: 'Currículo impecável, consegui o emprego!' }] },
+      { id: 'm4', name: 'Mateus Oliveira', tagline: 'Design de marcas e banners para redes sociais', rating: 4.9, jobs: 31, isOnline: false, statusText: 'Ativo há 18m', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80',
+        skills: ['design', 'redes', 'videos'], responseTime: '25 min',
+        portfolio: [{ title: 'Identidade Visual Café Gourmet', desc: 'Logo, paleta de cores e templates para redes sociais.', category: 'design' }],
+        reviews: [{ author: 'Amanda P.', stars: 5, text: 'Design incrível, superou minhas expectativas!' }] },
+      { id: 'm5', name: 'Camila Torres', tagline: 'Revisão de textos e formatação de documentos', rating: 5.0, jobs: 19, isOnline: false, statusText: 'Ativo há 1h', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80',
+        skills: ['escrita', 'curriculos', 'planilhas'], responseTime: '18 min',
+        portfolio: [{ title: 'Revisão de TCC', desc: 'Revisão gramatical e formatação ABNT completa.', category: 'escrita' }],
+        reviews: [{ author: 'Pedro H.', stars: 5, text: 'Revisou meu TCC com muito cuidado. Nota 10!' }] }
     ],
 
     // IMPROVEMENT 6: Templates prontos
@@ -131,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // IMPROVEMENT 7: Testimonials
     testimonials: [
       { text: 'Pedi um currículo e em 40 minutos estava pronto e lindo! Recomendo demais.', author: 'Maria, São Paulo', stars: 5 },
-      { text: 'O Gabriel me ajudou a arrumar minha planilha ao vivo por voz. Incrível!', author: 'Roberto, Rio de Janeiro', stars: 5 },
+      { text: 'O Gabriel me ajudou a arrumar minha planilha super rápido pelo chat. Incrível!', author: 'Roberto, Rio de Janeiro', stars: 5 },
       { text: 'Convite do aniversário do meu filho ficou maravilhoso. Super rápido!', author: 'Juliana, Curitiba', stars: 5 },
       { text: 'Nunca imaginei que seria tão fácil pedir ajuda com essas coisas!', author: 'Carlos, Belo Horizonte', stars: 5 }
     ],
@@ -201,6 +217,31 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnTopRegister')?.addEventListener('click', () => openAuthModal('register'));
   $('btnCloseAuthModal')?.addEventListener('click', () => modalAuth.classList.add('hidden'));
 
+  // Google Login (simulated)
+  $('btnGoogleLogin')?.addEventListener('click', () => {
+    const role = document.querySelector('input[name="loginRole"]:checked')?.value || 'client';
+    loginUser({
+      name: 'Usuário Google',
+      email: 'usuario@gmail.com',
+      role,
+      avatar: role === 'maker'
+        ? 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&q=80'
+        : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'
+    });
+  });
+
+  $('btnGoogleRegister')?.addEventListener('click', () => {
+    const role = document.querySelector('input[name="regRole"]:checked')?.value || 'client';
+    loginUser({
+      name: 'Usuário Google',
+      email: 'usuario@gmail.com',
+      role,
+      avatar: role === 'maker'
+        ? 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&q=80'
+        : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'
+    });
+  });
+
   formLogin.addEventListener('submit', e => {
     e.preventDefault();
     const email = $('loginEmail').value;
@@ -233,14 +274,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function loginUser(userData) {
     state.loggedIn = true;
-    state.user = userData;
+    state.user = { ...userData, skills: userData.skills || [] };
     modalAuth.classList.add('hidden');
     updateUserUI();
     renderFeed();
     renderSidebarMakers();
     updateWalletDisplay();
     showToast(`Bem-vindo, ${state.user.name}! 🎉`, 'success');
+
+    // If maker and no skills yet, open onboarding
+    if (state.user.role === 'maker' && state.user.skills.length === 0) {
+      $('modalOnboarding')?.classList.remove('hidden');
+    }
   }
+
+  // Onboarding: save skills
+  $('btnSaveOnboarding')?.addEventListener('click', () => {
+    const checked = document.querySelectorAll('#onboardingSkillsGrid input:checked');
+    const skills = Array.from(checked).map(c => c.value);
+    if (skills.length === 0) {
+      showToast('Selecione pelo menos uma habilidade.');
+      return;
+    }
+    state.user.skills = skills;
+    $('modalOnboarding')?.classList.add('hidden');
+    showToast(`Ótimo! ${skills.length} habilidade(s) salva(s). Você já pode aceitar pedidos! 🚀`, 'success');
+    renderFeed();
+  });
 
   function requireAuth(actionCallback) {
     if (state.loggedIn) {
@@ -253,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function logoutUser() {
     state.loggedIn = false;
-    state.user = { name: 'Visitante', email: '', role: 'guest', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80' };
+    state.user = { name: 'Visitante', email: '', role: 'guest', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80', skills: [] };
     state.conversations = [];
     state.activeChat = null;
     $('profileDropdown')?.classList.add('hidden');
@@ -297,10 +357,52 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state.user.role === 'maker') {
       const composeBar = $('composeBar');
       if (composeBar) composeBar.style.display = 'none';
+      $('widgetSidebarMakers')?.classList.add('hidden');
+      $('tabMakers')?.classList.add('hidden');
+      renderMakerDashboard();
     } else {
       const composeBar = $('composeBar');
       if (composeBar) composeBar.style.display = 'flex';
+      $('widgetSidebarMakers')?.classList.remove('hidden');
+      $('tabMakers')?.classList.remove('hidden');
+      const makerDash = $('makerDashboard');
+      if (makerDash) { makerDash.classList.add('hidden'); makerDash.innerHTML = ''; }
     }
+  }
+
+  function renderMakerDashboard() {
+    const container = $('makerDashboard');
+    if (!container) return;
+    container.classList.remove('hidden');
+
+    const inProgress = state.requests.filter(r => r.status === 'ACCEPTED' || r.status === 'IN_PROGRESS').length;
+    const completed = state.requests.filter(r => r.status === 'DONE').length;
+    const earnings = state.wallet.available;
+    const pendingOrders = state.requests.filter(r => r.status === 'OPEN' || r.status === 'SEARCHING').length;
+
+    container.innerHTML = `
+      <div class="maker-dashboard-card">
+        <h4><i class="fa-solid fa-chart-line"></i> Painel do Ajudante</h4>
+        <div class="maker-dashboard-stats">
+          <div class="maker-stat-item">
+            <strong>${pendingOrders}</strong>
+            <span>Pedidos abertos</span>
+          </div>
+          <div class="maker-stat-item">
+            <strong>${inProgress}</strong>
+            <span>Em andamento</span>
+          </div>
+          <div class="maker-stat-item">
+            <strong>${completed}</strong>
+            <span>Conclu\u00eddos</span>
+          </div>
+          <div class="maker-stat-item">
+            <strong>R$ ${earnings.toFixed(0)}</strong>
+            <span>Ganhos</span>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   // ==========================================
@@ -329,6 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function selectTemplate(tpl) {
     state.selectedTemplate = tpl;
+    state.wizardBasePrice = tpl.price;
 
     document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
     const selected = document.querySelector(`.template-card[data-template="${tpl.id}"]`);
@@ -341,14 +444,24 @@ document.addEventListener('DOMContentLoaded', () => {
       $('reqDescription').value = tpl.desc;
     }
 
-    // Set suggested price
+    // Set suggested price considering urgent toggle
+    updateWizardPriceCalculation();
+  }
+
+  function updateWizardPriceCalculation() {
+    const isUrgent = $('chkUrgentPrice')?.checked;
+    const base = state.wizardBasePrice || 40;
+    const sug = isUrgent ? Math.round(base * 1.20) : base;
+
     const slider = $('reqPriceSlider');
     if (slider) {
-      slider.value = tpl.price;
-      updatePriceDisplay(tpl.price);
+      slider.value = sug;
+      updatePriceDisplay(sug);
     }
-
-    $('priceSuggestion').textContent = `💡 Sugerido: R$ ${tpl.price}`;
+    const sugText = $('priceSuggestion');
+    if (sugText) {
+      sugText.textContent = isUrgent ? `⚡ Sugerido (Urgente +20%): R$ ${sug}` : `💡 Sugerido: R$ ${sug}`;
+    }
   }
 
   // ==========================================
@@ -394,7 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const title = $('reqTitle').value || 'Seu pedido';
     const category = $('reqCategory').value;
-    const deadline = $('reqDeadline').value;
+    const deadline = ($('reqDeadlineInput')?.value || '').trim() || 'A combinar';
     const desc = $('reqDescription').value;
 
     const tpl = state.templates.find(t => t.id === category);
@@ -470,12 +583,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const isOwnPost = state.loggedIn && req.author.name === state.user.name;
 
       let statusHtml = '';
-      if (req.status === 'SEARCHING') {
-        statusHtml = `<span class="order-status-badge searching"><i class="fa-solid fa-magnifying-glass"></i> Buscando ajudante...</span>`;
+      if (req.status === 'SEARCHING' || req.status === 'OPEN') {
+        statusHtml = `<span class="order-status-badge searching"><i class="fa-solid fa-clock"></i> Aguardando ajudante...</span>`;
       } else if (req.status === 'ACCEPTED') {
         statusHtml = `<span class="order-status-badge accepted"><i class="fa-solid fa-check"></i> Alguém aceitou!</span>`;
       } else if (req.status === 'IN_PROGRESS') {
         statusHtml = `<span class="order-status-badge in-progress"><i class="fa-solid fa-hammer"></i> Em andamento</span>`;
+      } else if (req.status === 'DELIVERED') {
+        statusHtml = `<span class="order-status-badge in-progress"><i class="fa-solid fa-box"></i> Entregue — aguardando aprovação</span>`;
       } else if (req.status === 'DONE') {
         statusHtml = `<span class="order-status-badge done"><i class="fa-solid fa-circle-check"></i> Concluído ✓</span>`;
       }
@@ -489,9 +604,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (req.files && req.files.length > 0) {
         mediaBadgesHtml += `<span class="badge-deadline" style="background:#EFF6FF;color:#2563EB;"><i class="fa-solid fa-paperclip"></i> ${req.files.length} arquivo(s)</span> `;
-      }
-      if (req.isLiveHelp || req.category === 'planilhas') {
-        mediaBadgesHtml += `<div class="badge-live-tag"><i class="fa-solid fa-headset"></i> Resolve ao vivo</div>`;
       }
 
       let actionButton = isOwnPost
@@ -545,25 +657,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const badgeCount = $('onlineMakersCount');
     if (!container) return;
 
+    // Only show online makers
     const onlineMakers = state.makers.filter(m => m.isOnline);
     if (badgeCount) badgeCount.textContent = onlineMakers.length;
 
-    let displayList = state.makerFilter === 'online' ? onlineMakers : state.makers;
     container.innerHTML = '';
 
-    if (displayList.length === 0) {
+    if (onlineMakers.length === 0) {
       container.innerHTML = `<p style="font-size:12px;color:var(--text-light);padding:10px 0;">Nenhum ajudante online no momento.</p>`;
       return;
     }
 
-    displayList.forEach(m => {
+    onlineMakers.forEach(m => {
       const el = document.createElement('div');
       el.className = 'maker-mini';
       el.innerHTML = `
         <img src="${m.avatar}" alt="${esc(m.name)}">
         <div class="maker-mini-info">
           <h5>
-            <span class="maker-status-dot ${m.isOnline ? 'online' : 'offline'}"></span>
+            <span class="maker-status-dot online"></span>
             ${esc(m.name)}
           </h5>
           <span class="rating">★ ${m.rating}</span> · <span>${m.jobs} trabalhos</span>
@@ -572,20 +684,11 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       el.style.cursor = 'pointer';
       el.addEventListener('click', () => {
-        requireAuth(() => openChatSimulated(m.name, m.avatar));
+        openMakerProfile(m);
       });
       container.appendChild(el);
     });
   }
-
-  document.querySelectorAll('.maker-filter-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.maker-filter-tab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      state.makerFilter = tab.dataset.makerFilter;
-      renderSidebarMakers();
-    });
-  });
 
   // Makers tab full view
   function renderMakersGrid() {
@@ -617,7 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="order-description">${esc(m.tagline)}</p>
         </div>
         <div class="order-card-footer">
-          <span style="font-size: 12px; color: var(--text-secondary);"><i class="fa-solid fa-headset"></i> Atende ao vivo</span>
+          <span style="font-size: 12px; color: var(--text-secondary);"><i class="fa-solid fa-bolt" style="color:var(--primary)"></i> Atendimento Rápido</span>
           <button class="btn btn-ghost btn-sm btn-contact-maker" data-name="${esc(m.name)}">Conversar</button>
         </div>
       `;
@@ -778,92 +881,45 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // CHAT & LIVE SESSION
+  // CHAT & FILE ATTACHMENTS
   // ==========================================
-  const btnStartVoiceCall = $('btnStartVoiceCall');
-  const btnStartScreenShare = $('btnStartScreenShare');
-  const liveSessionOverlay = $('liveSessionOverlay');
-  const liveSessionTitle = $('liveSessionTitle');
-  const liveSessionTimer = $('liveSessionTimer');
-  const btnToggleMic = $('btnToggleMic');
-  const btnToggleScreen = $('btnToggleScreen');
-  const btnLiveAnnotate = $('btnLiveAnnotate');
-  const btnEndLiveSession = $('btnEndLiveSession');
-  const micStatusText = $('micStatusText');
-  const screenStatusText = $('screenStatusText');
-
-  btnStartVoiceCall?.addEventListener('click', () => startLiveSession('voice'));
-  btnStartScreenShare?.addEventListener('click', () => startLiveSession('screen'));
-
-  function startLiveSession(type) {
-    state.liveSession.active = true;
-    state.liveSession.type = type;
-    state.liveSession.timerSeconds = 0;
-    state.liveSession.isMuted = false;
-    state.liveSession.isScreenSharing = true;
-
-    liveSessionTitle.textContent = type === 'voice'
-      ? 'Chamada de Voz ao Vivo'
-      : 'Tela Compartilhada + Voz';
-
-    liveSessionOverlay.classList.remove('hidden');
-
-    if (state.liveSession.intervalId) clearInterval(state.liveSession.intervalId);
-
-    state.liveSession.intervalId = setInterval(() => {
-      state.liveSession.timerSeconds++;
-      const m = String(Math.floor(state.liveSession.timerSeconds / 60)).padStart(2, '0');
-      const s = String(state.liveSession.timerSeconds % 60).padStart(2, '0');
-      liveSessionTimer.textContent = `${m}:${s}`;
-    }, 1000);
-
-    if (state.activeChat) {
-      state.activeChat.messages.push({
-        sender: 'system',
-        text: `🔴 ${type === 'voice' ? 'Chamada de voz' : 'Sessão de tela compartilhada'} iniciada.`
-      });
-      renderChat();
-    }
-
-    showToast(`Conectado! ${type === 'voice' ? 'Voz' : 'Tela + Voz'} ao vivo.`, 'success');
-  }
-
-  btnEndLiveSession?.addEventListener('click', () => {
-    if (!state.liveSession.active) return;
-    clearInterval(state.liveSession.intervalId);
-    state.liveSession.active = false;
-    liveSessionOverlay.classList.add('hidden');
-
-    const m = String(Math.floor(state.liveSession.timerSeconds / 60)).padStart(2, '0');
-    const s = String(state.liveSession.timerSeconds % 60).padStart(2, '0');
-
-    if (state.activeChat) {
-      state.activeChat.messages.push({
-        sender: 'system',
-        text: `Sessão encerrada (Duração: ${m}:${s}).`
-      });
-      renderChat();
-    }
-    showToast(`Chamada encerrada. Duração: ${m}:${s}`);
+  const chatFileInput = $('chatFileInput');
+  $('btnChatAttach')?.addEventListener('click', () => {
+    chatFileInput?.click();
   });
 
-  btnToggleMic?.addEventListener('click', () => {
-    state.liveSession.isMuted = !state.liveSession.isMuted;
-    btnToggleMic.classList.toggle('active', !state.liveSession.isMuted);
-    micStatusText.textContent = state.liveSession.isMuted ? 'Muted' : 'Mic ON';
-    showToast(state.liveSession.isMuted ? 'Microfone silenciado' : 'Microfone ativado');
-  });
+  chatFileInput?.addEventListener('change', e => {
+    const files = Array.from(e.target.files);
+    if (!files.length || !state.activeChat) return;
 
-  btnToggleScreen?.addEventListener('click', () => {
-    state.liveSession.isScreenSharing = !state.liveSession.isScreenSharing;
-    btnToggleScreen.classList.toggle('active', state.liveSession.isScreenSharing);
-    screenStatusText.textContent = state.liveSession.isScreenSharing ? 'Tela ON' : 'Tela OFF';
-    showToast(state.liveSession.isScreenSharing ? 'Tela compartilhada ativa' : 'Tela pausada');
-  });
+    const fileObjects = files.map(f => {
+      const sizeKB = Math.round(f.size / 1024);
+      const sizeStr = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
+      return { name: f.name, size: sizeStr, type: f.type };
+    });
 
-  btnLiveAnnotate?.addEventListener('click', () => {
-    btnLiveAnnotate.classList.toggle('active');
-    showToast('Ferramenta de anotação alternada!');
+    state.activeChat.messages.push({
+      sender: 'me',
+      text: files.length === 1 ? `Enviei um anexo: ${files[0].name}` : `Enviei ${files.length} arquivos`,
+      files: fileObjects,
+      time: getTime()
+    });
+
+    chatFileInput.value = '';
+    renderChat();
+    showToast(`${files.length} arquivo(s) enviado(s) no chat! 📎`, 'success');
+
+    // Simulated response from other side
+    setTimeout(() => {
+      if (state.activeChat) {
+        state.activeChat.messages.push({
+          sender: 'them',
+          text: 'Arquivo recebido com sucesso! Já estou analisando aqui.',
+          time: getTime()
+        });
+        renderChat();
+      }
+    }, 1200);
   });
 
   function openChatForRequest(reqId) {
@@ -886,8 +942,8 @@ document.addEventListener('DOMContentLoaded', () => {
       partnerName,
       partnerAvatar,
       messages: [
-        { sender: 'system', text: `\ud83d\udcb0 R$ ${req.price.toFixed(2).replace('.', ',')} seguro com a plataforma. Voc\u00ea s\u00f3 paga se aprovar.`, time: 'Agora' },
-        { sender: 'them', text: `Oi! Vi seu pedido "${req.title}". Posso te ajudar agora mesmo \u2014 por voz, tela compartilhada ou mensagem. Como prefere?`, time: 'Agora' }
+        { sender: 'system', text: `💰 R$ ${req.price.toFixed(2).replace('.', ',')} seguro com a plataforma. Você só paga se aprovar.`, time: 'Agora' },
+        { sender: 'them', text: `Oi! Vi seu pedido "${req.title}". Posso te ajudar agora mesmo por chat, áudio ou envio de arquivos. Como podemos começar?`, time: 'Agora' }
       ]
     };
 
@@ -915,7 +971,7 @@ document.addEventListener('DOMContentLoaded', () => {
       partnerName: name,
       partnerAvatar: avatar || 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&q=80',
       messages: [
-        { sender: 'them', text: `Oi! Sou ${name}. Posso te ajudar agora por voz ou tela compartilhada. O que você precisa?`, time: 'Agora' }
+        { sender: 'them', text: `Oi! Sou ${name}. Posso te ajudar com essa tarefa. Pode me mandar os detalhes, áudio ou arquivos por aqui!`, time: 'Agora' }
       ]
     };
     renderChat();
@@ -929,15 +985,26 @@ document.addEventListener('DOMContentLoaded', () => {
     $('chatOrderTitle').textContent = state.activeChat.title;
     $('chatOrderPrice').textContent = `R$ ${state.activeChat.price.toFixed(2).replace('.', ',')}`;
 
-    // Bug #5: Conditional buttons based on role
+    // Show buttons based on role AND request status
     const btnApprove = $('btnApproveDelivery');
     const btnDeliver = $('btnDeliverWork');
+    const req = state.requests.find(r => r.id === state.activeChat.requestId);
+    const reqStatus = req ? req.status : 'OPEN';
+
     if (state.user.role === 'maker') {
       btnApprove?.classList.add('hidden');
-      btnDeliver?.classList.remove('hidden');
+      if (reqStatus === 'DELIVERED' || reqStatus === 'DONE') {
+        btnDeliver?.classList.add('hidden');
+      } else {
+        btnDeliver?.classList.remove('hidden');
+      }
     } else {
-      btnApprove?.classList.remove('hidden');
       btnDeliver?.classList.add('hidden');
+      if (reqStatus === 'DELIVERED') {
+        btnApprove?.classList.remove('hidden');
+      } else {
+        btnApprove?.classList.add('hidden');
+      }
     }
 
     chatMessagesArea.innerHTML = '';
@@ -948,7 +1015,34 @@ document.addEventListener('DOMContentLoaded', () => {
         el.textContent = msg.text;
       } else {
         el.className = `chat-bubble ${msg.sender === 'me' ? 'sent' : 'received'}`;
-        el.innerHTML = `<div>${esc(msg.text)}</div><span class="timestamp">${msg.time}</span>`;
+        let contentHtml = '';
+        if (msg.text) {
+          contentHtml += `<div>${esc(msg.text)}</div>`;
+        }
+        if (msg.files && msg.files.length > 0) {
+          msg.files.forEach(f => {
+            const ext = (f.name.split('.').pop() || '').toLowerCase();
+            let iconClass = 'fa-file';
+            if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) iconClass = 'fa-file-image';
+            else if (['xlsx', 'xls', 'csv'].includes(ext)) iconClass = 'fa-file-excel';
+            else if (['pdf'].includes(ext)) iconClass = 'fa-file-pdf';
+            else if (['doc', 'docx'].includes(ext)) iconClass = 'fa-file-word';
+            else if (['zip', 'rar'].includes(ext)) iconClass = 'fa-file-zipper';
+
+            contentHtml += `
+              <div class="chat-file-card">
+                <div class="chat-file-icon"><i class="fa-solid ${iconClass}"></i></div>
+                <div class="chat-file-info">
+                  <span class="chat-file-name" title="${esc(f.name)}">${esc(f.name)}</span>
+                  <span class="chat-file-size">${f.size || 'Arquivo anexo'}</span>
+                </div>
+                <span class="chat-file-action" title="Baixar arquivo"><i class="fa-solid fa-download"></i></span>
+              </div>
+            `;
+          });
+        }
+        contentHtml += `<span class="timestamp">${msg.time}</span>`;
+        el.innerHTML = contentHtml;
       }
       chatMessagesArea.appendChild(el);
     });
@@ -966,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (state.activeChat) {
         state.activeChat.messages.push({
           sender: 'them',
-          text: 'Perfeito! Recebi sua mensagem. Se quiser me mostrar na tela ou falar por voz, é só clicar no botão no topo!',
+          text: 'Perfeito! Recebi sua mensagem. Já estou trabalhando nisso e te envio o arquivo pronto aqui pelo chat!',
           time: getTime()
         });
         renderChat();
@@ -974,22 +1068,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1200);
   }
 
-  // Approve delivery (CLIENT action — Bug #6 fix)
+  // Approve delivery (CLIENT action)
   $('btnApproveDelivery')?.addEventListener('click', () => {
     if (!state.activeChat) return;
     const gross = state.activeChat.price;
-    const fee = gross * 0.12;
-    const net = gross - fee;
 
-    // Client: subtract from escrow, money leaves
+    // Client: subtract from escrow
     state.wallet.escrow = Math.max(0, state.wallet.escrow - gross);
     state.wallet.transactions.unshift({
       id: `tx_${Date.now()}`, title: state.activeChat.title,
-      type: 'out', gross, fee, netAmount: -gross, date: 'Hoje'
+      type: 'out', gross, fee: 0, netAmount: -gross, date: 'Hoje'
     });
     updateWalletDisplay();
 
-    // Bug #14: Update request status to DONE
+    // Update request status to DONE
     const req = state.requests.find(r => r.id === state.activeChat.requestId);
     if (req) {
       req.status = 'DONE';
@@ -998,27 +1090,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
     state.activeChat.messages.push({
       sender: 'system',
-      text: `\u2705 Aprovado! R$ ${net.toFixed(2).replace('.', ',')} enviados para ${state.activeChat.partnerName}. Obrigado!`
+      text: `\u2705 Pagamento aprovado! Obrigado por usar o FazPraMim.`
     });
     renderChat();
-    showToast(`Entrega aprovada! R$ ${net.toFixed(2).replace('.', ',')} enviados para ${state.activeChat.partnerName}. \ud83c\udf89`, 'success');
+    showToast(`Pagamento aprovado! Obrigado! \ud83c\udf89`, 'success');
 
     // Add notification
     state.notifications.unshift({
       id: `n_${Date.now()}`, type: 'success', icon: 'fa-check',
-      title: 'Pagamento enviado!',
-      text: `R$ ${net.toFixed(2).replace('.', ',')} enviados para ${state.activeChat.partnerName}.`,
+      title: 'Pagamento conclu\u00eddo!',
+      text: `Pedido "${state.activeChat.title}" finalizado com sucesso.`,
       time: 'Agora'
     });
+
+    // Open rating modal
+    state.ratingState = { stars: 0, requestId: state.activeChat.requestId, makerName: state.activeChat.partnerName };
+    $('ratingPartnerAvatar').src = state.activeChat.partnerAvatar;
+    $('ratingPartnerName').textContent = state.activeChat.partnerName;
+    $('starLabel').textContent = 'Clique nas estrelas';
+    $('ratingComment').value = '';
+    document.querySelectorAll('#starRating i').forEach(s => s.classList.remove('active'));
+    setTimeout(() => {
+      $('modalRating')?.classList.remove('hidden');
+    }, 800);
   });
 
-  // Deliver work (MAKER action — Bug #5)
+  // Deliver work (MAKER action)
   $('btnDeliverWork')?.addEventListener('click', () => {
     if (!state.activeChat) return;
 
-    // Update request status
+    // Update request status to DELIVERED
     const req = state.requests.find(r => r.id === state.activeChat.requestId);
-    if (req) req.status = 'IN_PROGRESS';
+    if (req) req.status = 'DELIVERED';
 
     state.activeChat.messages.push({
       sender: 'system',
@@ -1060,63 +1163,218 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderProfile() {
-    const roleLabel = state.user.role === 'client' ? 'Cliente' : (state.user.role === 'maker' ? 'Ajudante' : 'Convidado');
+    if (!state.loggedIn) {
+      showToast('Faça login para ver e editar seu perfil.');
+      openAuthModal('login');
+      return;
+    }
+
+    const isMaker = state.user.role === 'maker';
+    const roleLabel = isMaker ? 'Ajudante' : 'Cliente';
+    const userSkills = state.user.skills || [];
+
+    const skillOptions = [
+      { id: 'planilhas', label: 'Planilhas / Excel', icon: 'fa-table-cells-large' },
+      { id: 'curriculos', label: 'Currículos', icon: 'fa-file-lines' },
+      { id: 'convites', label: 'Convites / Artes', icon: 'fa-envelope-open-text' },
+      { id: 'design', label: 'Design / Logos', icon: 'fa-palette' },
+      { id: 'edicao', label: 'Edição de Fotos', icon: 'fa-image' },
+      { id: 'videos', label: 'Edição de Vídeos', icon: 'fa-film' },
+      { id: 'escrita', label: 'Escrita / Revisão', icon: 'fa-pen-fancy' },
+      { id: 'redes', label: 'Redes Sociais', icon: 'fa-share-nodes' }
+    ];
+
+    const skillsCheckboxes = skillOptions.map(opt => `
+      <label class="skill-checkbox ${userSkills.includes(opt.id) ? 'active' : ''}">
+        <input type="checkbox" name="profileSkills" value="${opt.id}" ${userSkills.includes(opt.id) ? 'checked' : ''}>
+        <i class="fa-solid ${opt.icon}"></i>
+        <span>${opt.label}</span>
+      </label>
+    `).join('');
+
     $('profileModalBody').innerHTML = `
-      <div style="text-align:center;margin-bottom:20px;">
-        <img src="${state.user.avatar}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);margin-bottom:8px;">
-        <h3 style="font-size:16px;font-weight:600;">${esc(state.user.name)}</h3>
-        <p style="font-size:13px;color:var(--text-secondary);">${roleLabel}</p>
-        ${!state.loggedIn ? `<button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="document.getElementById('modalProfile').classList.add('hidden');document.getElementById('btnTopRegister').click();">Criar minha conta</button>` : ''}
+      <div class="profile-edit-tabs">
+        <button type="button" class="profile-edit-tab active" data-tab="public">
+          <i class="fa-solid fa-user"></i> Informações Públicas
+        </button>
+        <button type="button" class="profile-edit-tab" data-tab="private">
+          <i class="fa-solid fa-lock"></i> Informações Privadas <span class="profile-privacy-badge">Seguro</span>
+        </button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:20px;">
-        <div style="background:var(--bg);padding:10px;border-radius:8px;">
-          <strong style="display:block;font-size:16px;color:var(--primary);">${state.requests.length}</strong>
-          <span style="font-size:11px;color:var(--text-light);">Pedidos</span>
+
+      <form id="formEditProfile">
+        <!-- ABA PÚBLICA -->
+        <div class="profile-edit-section" id="profileTabPublic">
+          <div style="display:flex; align-items:center; gap:16px; margin-bottom:10px;">
+            <img src="${state.user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80'}" id="profilePreviewAvatar" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--primary);">
+            <div style="flex:1;">
+              <label style="font-size:12px; font-weight:600; color:var(--text);">Foto de Perfil (URL)</label>
+              <input type="text" id="profAvatarUrl" value="${esc(state.user.avatar || '')}" placeholder="Cole a URL de uma foto..." style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px;">
+            </div>
+          </div>
+
+          <div class="profile-form-grid">
+            <div class="form-group">
+              <label for="profName">Nome Completo / Exibição</label>
+              <input type="text" id="profName" value="${esc(state.user.name || '')}" required style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px;">
+            </div>
+            <div class="form-group">
+              <label for="profCity">Cidade / Estado</label>
+              <input type="text" id="profCity" value="${esc(state.user.city || 'São Paulo, SP')}" placeholder="Ex: Rio de Janeiro, RJ" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="profTagline">Apresentação / Bio</label>
+            <input type="text" id="profTagline" value="${esc(state.user.tagline || (isMaker ? 'Especialista em tarefas digitais rápidas' : 'Cliente FazPraMim'))}" placeholder="Ex: Faço convites digitais, planilhas e edito fotos..." style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px;">
+            <span class="profile-input-hint">Aparece para outros usuários no seu perfil e nas conversas.</span>
+          </div>
+
+          ${isMaker ? `
+            <div class="form-group">
+              <label style="margin-bottom:6px; display:block; font-size:13px; font-weight:600;">Suas Habilidades:</label>
+              <div class="skills-grid" style="margin-bottom:0;">${skillsCheckboxes}</div>
+            </div>
+          ` : ''}
         </div>
-        <div style="background:var(--bg);padding:10px;border-radius:8px;">
-          <strong style="display:block;font-size:16px;color:var(--green);">5.0</strong>
-          <span style="font-size:11px;color:var(--text-light);">Avaliação</span>
+
+        <!-- ABA PRIVADA -->
+        <div class="profile-edit-section hidden" id="profileTabPrivate">
+          <div class="profile-privacy-notice">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Estes dados são confidenciais e usados exclusivamente para saque de pagamentos via PIX e segurança.</span>
+          </div>
+
+          <div class="profile-form-grid">
+            <div class="form-group">
+              <label for="profPixType">Tipo de Chave PIX</label>
+              <select id="profPixType" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px; background:white;">
+                <option value="cpf" ${state.user.pixType === 'cpf' ? 'selected' : ''}>CPF</option>
+                <option value="email" ${state.user.pixType === 'email' ? 'selected' : ''}>E-mail</option>
+                <option value="phone" ${state.user.pixType === 'phone' ? 'selected' : ''}>Telefone / Celular</option>
+                <option value="random" ${state.user.pixType === 'random' ? 'selected' : ''}>Chave Aleatória</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="profPixKey">Chave PIX para Recebimento</label>
+              <input type="text" id="profPixKey" value="${esc(state.user.pixKey || '')}" placeholder="Sua chave PIX..." style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px;">
+            </div>
+          </div>
+
+          <div class="profile-form-grid">
+            <div class="form-group">
+              <label for="profCpf">CPF / Documento</label>
+              <input type="text" id="profCpf" value="${esc(state.user.cpf || '')}" placeholder="000.000.000-00" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px;">
+            </div>
+            <div class="form-group">
+              <label for="profPhone">Telefone / WhatsApp</label>
+              <input type="text" id="profPhone" value="${esc(state.user.phone || '')}" placeholder="(11) 90000-0000" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="profAddress">Endereço Completo</label>
+            <input type="text" id="profAddress" value="${esc(state.user.address || '')}" placeholder="Rua, Número, Bairro, CEP" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:13px;">
+          </div>
         </div>
-        <div style="background:var(--bg);padding:10px;border-radius:8px;">
-          <strong style="display:block;font-size:16px;color:var(--primary);">15m</strong>
-          <span style="font-size:11px;color:var(--text-light);">Resp. média</span>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('modalProfile').classList.add('hidden')">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Salvar Alterações</button>
         </div>
-      </div>
+      </form>
     `;
+
+    // Tab switching
+    document.querySelectorAll('.profile-edit-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.profile-edit-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const isPublic = tab.dataset.tab === 'public';
+        $('profileTabPublic')?.classList.toggle('hidden', !isPublic);
+        $('profileTabPrivate')?.classList.toggle('hidden', isPublic);
+      });
+    });
+
+    // Avatar preview update
+    $('profAvatarUrl')?.addEventListener('input', e => {
+      const url = e.target.value.trim();
+      if (url && $('profilePreviewAvatar')) {
+        $('profilePreviewAvatar').src = url;
+      }
+    });
+
+    // Form submit
+    $('formEditProfile')?.addEventListener('submit', e => {
+      e.preventDefault();
+      state.user.name = $('profName').value.trim() || state.user.name;
+      state.user.city = $('profCity')?.value.trim() || state.user.city;
+      state.user.tagline = $('profTagline')?.value.trim() || state.user.tagline;
+      if ($('profAvatarUrl')?.value.trim()) {
+        state.user.avatar = $('profAvatarUrl').value.trim();
+      }
+
+      if (isMaker) {
+        const checked = document.querySelectorAll('input[name="profileSkills"]:checked');
+        state.user.skills = Array.from(checked).map(c => c.value);
+      }
+
+      state.user.pixType = $('profPixType')?.value || '';
+      state.user.pixKey = $('profPixKey')?.value.trim() || '';
+      state.user.cpf = $('profCpf')?.value.trim() || '';
+      state.user.phone = $('profPhone')?.value.trim() || '';
+      state.user.address = $('profAddress')?.value.trim() || '';
+
+      updateUserUI();
+      renderSidebarMakers();
+      modalProfile.classList.add('hidden');
+      showToast('Perfil atualizado com sucesso! ✅', 'success');
+    });
+
     modalProfile.classList.remove('hidden');
   }
 
   // ==========================================
-  // IMPROVEMENT 5: SEARCHING ANIMATION + NOTIFICATION
+  // POST-ORDER: REDIRECT TO MY ORDERS + SIMULATED ACCEPTANCE
   // ==========================================
-  function showSearchingAndNotify(newReq) {
-    modalSearching.classList.remove('hidden');
+  function postOrderFlow(newReq) {
+    renderMyOrders();
+    showToast('Pedido publicado! Aguardando um ajudante aceitar...', 'success');
 
-    // After 3 seconds, update title
     setTimeout(() => {
-      $('searchingTitle').textContent = 'Quase lá...';
-      $('searchingSubtitle').textContent = 'Encontramos ajudantes disponíveis!';
-    }, 3000);
-
-    // After 5 seconds, "find" a maker
-    setTimeout(() => {
-      modalSearching.classList.add('hidden');
-
-      // Update request status
-      newReq.status = 'ACCEPTED';
-      renderFeed();
-
-      // Pick random online maker
       const onlineMakers = state.makers.filter(m => m.isOnline);
       const maker = onlineMakers[Math.floor(Math.random() * onlineMakers.length)] || state.makers[0];
 
-      showToast(`🎉 ${maker.name} aceitou seu pedido! Clique para conversar.`, 'success');
+      newReq.status = 'ACCEPTED';
+      renderFeed();
 
-      // Auto-open chat after a beat
-      setTimeout(() => {
-        openChatForRequest(newReq.id);
-      }, 1500);
-    }, 5000);
+      // Save to conversations
+      if (!state.conversations.find(c => c.requestId === newReq.id)) {
+        state.conversations.push({
+          requestId: newReq.id,
+          title: newReq.title,
+          partnerName: maker.name,
+          partnerAvatar: maker.avatar,
+          lastMessage: 'Pedido aceito!',
+          time: getTime()
+        });
+      }
+
+      // Add notification
+      state.notifications.unshift({
+        id: `n_${Date.now()}`, type: 'success', icon: 'fa-check',
+        title: `${maker.name} aceitou seu pedido!`,
+        text: `Clique em Notifica\u00e7\u00f5es ou Conversas para conversar.`,
+        time: 'Agora'
+      });
+
+      showToast(`\ud83c\udf89 ${maker.name} aceitou seu pedido! Veja nas notifica\u00e7\u00f5es.`, 'success');
+
+      // Refresh My Orders if it's open
+      if (!modalProfile.classList.contains('hidden')) {
+        renderMyOrders();
+      }
+    }, 8000);
   }
 
   // ==========================================
@@ -1179,7 +1437,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Create request modal openers
-    [$('btnOpenCreate'), $('fabCreate'), $('navCenterCreate'), $('btnComposeAttach'), $('btnComposeUrgent')].forEach(el => {
+    [$('btnOpenCreate'), $('btnComposeDirect'), $('fabCreate'), $('navCenterCreate')].forEach(el => {
       if (el) {
         el.addEventListener('click', () => {
           requireAuth(() => {
@@ -1188,6 +1446,38 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         });
       }
+    });
+
+    $('btnComposeAttach')?.addEventListener('click', () => {
+      requireAuth(() => {
+        modalCreate.classList.remove('hidden');
+        goToWizardStep(2);
+        $('reqFileInput')?.click();
+      });
+    });
+
+    $('btnComposeAudio')?.addEventListener('click', () => {
+      requireAuth(() => {
+        modalCreate.classList.remove('hidden');
+        goToWizardStep(2);
+      });
+    });
+
+    $('btnComposeUrgent')?.addEventListener('click', () => {
+      requireAuth(() => {
+        modalCreate.classList.remove('hidden');
+        goToWizardStep(3);
+        const chk = $('chkUrgentPrice');
+        if (chk) {
+          chk.checked = true;
+          updateWizardPriceCalculation();
+        }
+      });
+    });
+
+    // Urgent price checkbox in wizard
+    $('chkUrgentPrice')?.addEventListener('change', () => {
+      updateWizardPriceCalculation();
     });
 
     $('btnCloseCreateModal')?.addEventListener('click', () => modalCreate.classList.add('hidden'));
@@ -1212,14 +1502,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('wizardNext2')?.addEventListener('click', () => goToWizardStep(3));
     $('wizardBack3')?.addEventListener('click', () => goToWizardStep(2));
 
-    // Deadline buttons
-    document.querySelectorAll('.deadline-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.deadline-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        $('reqDeadline').value = btn.dataset.deadline;
-      });
-    });
+    // Deadline buttons (removed - now using text input)
 
     // Price slider
     $('reqPriceSlider')?.addEventListener('input', e => {
@@ -1231,7 +1514,7 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const title = $('reqTitle').value.trim();
       const category = $('reqCategory').value;
-      const deadline = $('reqDeadline').value;
+      const deadline = ($('reqDeadlineInput')?.value || '').trim() || 'A combinar';
       const description = $('reqDescription').value.trim();
       const price = parseFloat($('reqPrice').value);
 
@@ -1271,7 +1554,8 @@ document.addEventListener('DOMContentLoaded', () => {
       // Reset form and draft state
       modalCreate.classList.add('hidden');
       $('formCreateRequest').reset();
-      updatePriceDisplay(40); // Bug #8 fix: reset price display
+      if ($('reqDeadlineInput')) $('reqDeadlineInput').value = '';
+      updatePriceDisplay(40);
       state.draftRequest = { hasAudio: false, audioUrl: null, files: [] };
       state.selectedTemplate = null;
       audioPreviewArea?.classList.add('hidden');
@@ -1280,8 +1564,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       renderFeed();
 
-      // IMPROVEMENT 5: Show searching animation + simulated notification
-      showSearchingAndNotify(newReq);
+      // Redirect to My Orders + simulate acceptance
+      postOrderFlow(newReq);
     });
 
     // Chat events
@@ -1375,13 +1659,73 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Close modals on overlay click
     const allModals = [modalAuth, modalCreate, modalChat, modalWallet, modalProfile, modalSearching,
-      $('modalNotifications'), $('modalSettings'), $('modalChatList')];
+      $('modalNotifications'), $('modalSettings'), $('modalChatList'), $('modalOnboarding'),
+      $('modalRating'), $('modalMakerProfile')];
     allModals.forEach(modal => {
       if (modal) {
         modal.addEventListener('click', e => {
           if (e.target === modal) modal.classList.add('hidden');
         });
       }
+    });
+
+    // Rating modal
+    $('btnCloseRating')?.addEventListener('click', () => $('modalRating')?.classList.add('hidden'));
+    $('btnCloseMakerProfile')?.addEventListener('click', () => $('modalMakerProfile')?.classList.add('hidden'));
+
+    // Star rating interaction
+    document.querySelectorAll('#starRating i').forEach(star => {
+      star.addEventListener('click', () => {
+        const val = parseInt(star.dataset.star);
+        state.ratingState.stars = val;
+        const labels = ['', 'Péssimo', 'Ruim', 'Regular', 'Bom', 'Excelente!'];
+        $('starLabel').textContent = labels[val] || '';
+        document.querySelectorAll('#starRating i').forEach(s => {
+          s.classList.toggle('active', parseInt(s.dataset.star) <= val);
+        });
+      });
+
+      star.addEventListener('mouseenter', () => {
+        const val = parseInt(star.dataset.star);
+        document.querySelectorAll('#starRating i').forEach(s => {
+          s.classList.toggle('active', parseInt(s.dataset.star) <= val);
+        });
+      });
+    });
+
+    $('starRating')?.addEventListener('mouseleave', () => {
+      document.querySelectorAll('#starRating i').forEach(s => {
+        s.classList.toggle('active', parseInt(s.dataset.star) <= state.ratingState.stars);
+      });
+    });
+
+    // Submit rating
+    $('btnSubmitRating')?.addEventListener('click', () => {
+      if (state.ratingState.stars === 0) {
+        showToast('Selecione pelo menos 1 estrela.');
+        return;
+      }
+      const comment = $('ratingComment')?.value.trim() || '';
+      const makerName = state.ratingState.makerName;
+
+      // Find and update maker
+      const maker = state.makers.find(m => m.name === makerName);
+      if (maker) {
+        if (!maker.reviews) maker.reviews = [];
+        maker.reviews.unshift({
+          author: state.user.name,
+          stars: state.ratingState.stars,
+          text: comment || 'Sem comentário.'
+        });
+        // Recalculate average rating
+        const avg = maker.reviews.reduce((sum, r) => sum + r.stars, 0) / maker.reviews.length;
+        maker.rating = Math.round(avg * 10) / 10;
+        renderSidebarMakers();
+      }
+
+      $('modalRating')?.classList.add('hidden');
+      showToast(`Avaliação enviada! Obrigado! \u2b50`, 'success');
+      state.ratingState = { stars: 0, requestId: null, makerName: null };
     });
   }
 
@@ -1404,10 +1748,11 @@ document.addEventListener('DOMContentLoaded', () => {
       </h3>
       ${myOrders.map(req => {
         let statusColor = 'var(--text-light)';
-        let statusLabel = 'Aberto';
-        if (req.status === 'SEARCHING') { statusColor = '#D97706'; statusLabel = 'Buscando...'; }
-        if (req.status === 'ACCEPTED') { statusColor = 'var(--green)'; statusLabel = 'Aceito'; }
+        let statusLabel = 'Aguardando...';
+        if (req.status === 'SEARCHING' || req.status === 'OPEN') { statusColor = '#D97706'; statusLabel = 'Aguardando...'; }
+        if (req.status === 'ACCEPTED') { statusColor = 'var(--green)'; statusLabel = 'Aceito!'; }
         if (req.status === 'IN_PROGRESS') { statusColor = '#2563EB'; statusLabel = 'Em andamento'; }
+        if (req.status === 'DELIVERED') { statusColor = '#7C3AED'; statusLabel = 'Entregue'; }
         if (req.status === 'DONE') { statusColor = 'var(--green)'; statusLabel = 'Concluído ✓'; }
         return `
           <div style="padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;" class="my-order-item" data-id="${req.id}">
@@ -1501,6 +1846,77 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     modal.classList.remove('hidden');
+  }
+
+  // ==========================================
+  // MAKER PROFILE DETAIL
+  // ==========================================
+  function openMakerProfile(maker) {
+    const body = $('makerProfileBody');
+    if (!body) return;
+
+    const skillLabels = {
+      planilhas: 'Planilhas', curriculos: 'Currículos', convites: 'Convites',
+      design: 'Design', edicao: 'Edição de Fotos', videos: 'Vídeos',
+      escrita: 'Escrita', redes: 'Redes Sociais', outros: 'Outros'
+    };
+
+    const skillsHtml = (maker.skills || []).map(s =>
+      `<span class="skill-tag"><i class="fa-solid fa-check"></i> ${skillLabels[s] || s}</span>`
+    ).join('');
+
+    const portfolioHtml = (maker.portfolio || []).map(p => `
+      <div class="portfolio-card">
+        <h5>${esc(p.title)}</h5>
+        <p>${esc(p.desc)}</p>
+        <span class="portfolio-badge">Concluído ✓</span>
+      </div>
+    `).join('');
+
+    const reviewsHtml = (maker.reviews || []).map(r => `
+      <div class="review-card">
+        <div class="review-card-header">
+          <span class="review-author">${esc(r.author)}</span>
+          <span class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
+        </div>
+        <p>"${esc(r.text)}"</p>
+      </div>
+    `).join('');
+
+    body.innerHTML = `
+      <div class="maker-profile-header">
+        <img src="${maker.avatar}" alt="${esc(maker.name)}" class="maker-profile-avatar">
+        <div class="maker-profile-info">
+          <h3>${esc(maker.name)} ${maker.isOnline ? '<span class="maker-status-dot online" style="display:inline-block;width:10px;height:10px;"></span>' : ''}</h3>
+          <p class="maker-tagline">${esc(maker.tagline)}</p>
+          <div class="maker-profile-stats">
+            <span>★ <strong>${maker.rating}</strong></span>
+            <span>💼 <strong>${maker.jobs}</strong> trabalhos</span>
+            <span>⏱️ <strong>${maker.responseTime || '15 min'}</strong> resp.</span>
+          </div>
+        </div>
+      </div>
+
+      ${skillsHtml ? `<h4 class="maker-section-title"><i class="fa-solid fa-tools"></i> Habilidades</h4>
+      <div class="maker-skills-tags">${skillsHtml}</div>` : ''}
+
+      ${portfolioHtml ? `<h4 class="maker-section-title"><i class="fa-solid fa-briefcase"></i> Portfolio</h4>
+      <div class="maker-portfolio-grid">${portfolioHtml}</div>` : ''}
+
+      ${reviewsHtml ? `<h4 class="maker-section-title"><i class="fa-solid fa-star"></i> Avaliações (${(maker.reviews || []).length})</h4>
+      <div class="maker-reviews-list">${reviewsHtml}</div>` : ''}
+
+      <div class="maker-profile-actions">
+        <button class="btn btn-primary" id="btnProfileChat"><i class="fa-solid fa-comments"></i> Conversar</button>
+      </div>
+    `;
+
+    $('modalMakerProfile')?.classList.remove('hidden');
+
+    $('btnProfileChat')?.addEventListener('click', () => {
+      $('modalMakerProfile')?.classList.add('hidden');
+      requireAuth(() => openChatSimulated(maker.name, maker.avatar));
+    });
   }
 
   // ==========================================

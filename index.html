@@ -61,6 +61,11 @@
           </div>
         </div>
         <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+        <div class="auth-divider"><span>ou</span></div>
+        <button type="button" class="btn btn-google btn-block" id="btnGoogleLogin">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Entrar com Google
+        </button>
         <a href="#" class="auth-link">Esqueci minha senha</a>
       </form>
 
@@ -100,6 +105,11 @@
           </div>
         </div>
         <button type="submit" class="btn btn-primary btn-block">Criar minha conta grátis</button>
+        <div class="auth-divider"><span>ou</span></div>
+        <button type="button" class="btn btn-google btn-block" id="btnGoogleRegister">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Cadastrar com Google
+        </button>
       </form>
     </div>
   </div>
@@ -206,6 +216,9 @@
           </button>
         </nav>
 
+        <!-- MAKER DASHBOARD (hidden by default, shown when logged as ajudante) -->
+        <div id="makerDashboard" class="hidden"></div>
+
         <div class="sidebar-section">
           <h4>Categorias</h4>
           <div class="sidebar-categories" id="sidebarCategories">
@@ -266,15 +279,27 @@
           </div>
         </section>
 
-        <!-- BARRA DE NOVO PEDIDO -->
+        <!-- BARRA DE NOVO PEDIDO (MÁXIMA FACILIDADE PARA O CLIENTE) -->
         <div class="compose-bar" id="composeBar">
-          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt=""
-            class="compose-avatar" id="composeAvatar">
-          <button class="compose-input" id="btnOpenCreate">Preciso de ajuda com...</button>
+          <div class="compose-header-prompt">
+            <span class="compose-prompt-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Rápido & Fácil</span>
+            <h4>O que você precisa resolver hoje?</h4>
+          </div>
+          <div class="compose-main-row">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt=""
+              class="compose-avatar" id="composeAvatar">
+            <button class="compose-input" id="btnOpenCreate">
+              <i class="fa-solid fa-magnifying-glass compose-input-icon"></i>
+              <span>Preciso de ajuda com... (Ex: planilha, convite, currículo)</span>
+            </button>
+            <button type="button" class="btn btn-compose-cta" id="btnComposeDirect">
+              <i class="fa-solid fa-plus"></i> Pedir Ajuda Agora ✨
+            </button>
+          </div>
           <div class="compose-actions">
-            <button class="compose-action" id="btnComposeAttach"><i class="fa-solid fa-image"></i> Imagem /
-              Arquivo</button>
-            <button class="compose-action" id="btnComposeUrgent"><i class="fa-solid fa-bolt"></i> Urgente</button>
+            <button class="compose-action" id="btnComposeAttach"><i class="fa-solid fa-paperclip"></i> Anexar Arquivo / Foto</button>
+            <button class="compose-action" id="btnComposeAudio"><i class="fa-solid fa-microphone"></i> Gravar Áudio</button>
+            <button class="compose-action" id="btnComposeUrgent"><i class="fa-solid fa-bolt"></i> Pedido Urgente</button>
           </div>
         </div>
 
@@ -282,7 +307,7 @@
         <div class="feed-tabs">
           <button class="tab-btn active" data-tab="recent">Recentes</button>
           <button class="tab-btn" data-tab="urgent">Urgentes</button>
-          <button class="tab-btn" data-tab="makers">Ajudantes Disponíveis</button>
+          <button class="tab-btn" data-tab="makers" id="tabMakers">Ajudantes Disponíveis</button>
         </div>
 
         <!-- FEED DE PEDIDOS -->
@@ -313,16 +338,13 @@
         </div>
 
         <!-- AJUDANTES EM DESTAQUE -->
-        <div class="widget">
+        <div class="widget" id="widgetSidebarMakers">
           <div class="widget-header-flex">
             <h4>Ajudantes disponíveis</h4>
             <span class="online-pill" id="onlineMakersBadge"><i class="fa-solid fa-circle pulse-dot"></i> <strong
                 id="onlineMakersCount">0</strong> online</span>
           </div>
-          <div class="maker-filter-tabs">
-            <button class="maker-filter-tab active" data-maker-filter="online">Online agora</button>
-            <button class="maker-filter-tab" data-maker-filter="all">Todos</button>
-          </div>
+
           <div id="sidebarMakers">
             <!-- Injetado via JS -->
           </div>
@@ -435,21 +457,9 @@
 
             <!-- PRAZO -->
             <div class="form-group">
-              <label>Pra quando você precisa?</label>
-              <div class="deadline-buttons" id="deadlineButtons">
-                <button type="button" class="deadline-btn active" data-deadline="30 minutos">
-                  <i class="fa-solid fa-bolt"></i> Agora! <small>(30 min)</small>
-                </button>
-                <button type="button" class="deadline-btn" data-deadline="1 hora">
-                  <i class="fa-solid fa-fire"></i> 1 hora
-                </button>
-                <button type="button" class="deadline-btn" data-deadline="Hoje">
-                  <i class="fa-regular fa-clock"></i> Hoje
-                </button>
-                <button type="button" class="deadline-btn" data-deadline="Sem pressa">
-                  <i class="fa-regular fa-calendar"></i> Sem pressa
-                </button>
-              </div>
+              <label for="reqDeadlineInput"><i class="fa-regular fa-clock"></i> Pra quando você precisa?</label>
+              <input type="text" id="reqDeadlineInput" placeholder="Ex: 2 horas, amanhã de manhã, até sexta-feira..." maxlength="60" class="deadline-text-input">
+              <span class="form-hint" style="margin-top:4px;"><i class="fa-solid fa-lightbulb"></i> Escreva o prazo do seu jeito. Ex: "preciso pra hoje", "até amanhã", "sem pressa"</span>
             </div>
 
             <!-- DESCRIÇÃO -->
@@ -529,6 +539,21 @@
               <!-- Preenchido via JS -->
             </div>
 
+            <!-- OPÇÃO URGENTE (+20%) -->
+            <div class="urgent-toggle-card" id="urgentToggleBox">
+              <label class="urgent-toggle-label">
+                <input type="checkbox" id="chkUrgentPrice">
+                <div class="urgent-toggle-icon"><i class="fa-solid fa-bolt"></i></div>
+                <div class="urgent-toggle-info">
+                  <div class="urgent-toggle-head">
+                    <strong>Preciso com Urgência (+20%)</strong>
+                    <span class="badge-urgent-pill">Prioridade no Feed</span>
+                  </div>
+                  <span>Aumenta a remuneração para que seu pedido seja atendido imediatamente.</span>
+                </div>
+              </label>
+            </div>
+
             <div class="form-group">
               <label for="reqPrice">Quanto você quer pagar?</label>
               <div class="price-slider-area">
@@ -542,7 +567,6 @@
               </div>
               <input type="hidden" id="reqPrice" value="40">
               <input type="hidden" id="reqCategory" value="">
-              <input type="hidden" id="reqDeadline" value="30 minutos">
               <span class="form-hint">
                 <i class="fa-solid fa-shield-halved"></i> Você só paga se gostar do resultado. Dinheiro seguro com a
                 gente.
@@ -594,15 +618,6 @@
           <h3 id="chatPartnerName">Ajudante</h3>
           <span class="chat-status"><i class="fa-solid fa-circle"></i> Online agora</span>
         </div>
-
-        <div class="chat-live-actions">
-          <button type="button" class="chat-action-badge voice" id="btnStartVoiceCall" title="Chamada de Voz">
-            <i class="fa-solid fa-phone"></i> Voz
-          </button>
-          <button type="button" class="chat-action-badge screen" id="btnStartScreenShare" title="Compartilhar sua tela">
-            <i class="fa-solid fa-desktop"></i> Tela
-          </button>
-        </div>
       </div>
 
       <!-- BARRA DE PROGRESSO DO PEDIDO -->
@@ -620,7 +635,7 @@
         </div>
         <div class="escrow-right">
           <span class="escrow-price" id="chatOrderPrice">R$ 0</span>
-          <button class="btn btn-success btn-sm" id="btnApproveDelivery">
+          <button class="btn btn-success btn-sm hidden" id="btnApproveDelivery">
             <i class="fa-solid fa-check"></i> Aprovar e Pagar
           </button>
           <button class="btn btn-primary btn-sm hidden" id="btnDeliverWork">
@@ -629,74 +644,12 @@
         </div>
       </div>
 
-      <!-- SESSÃO AO VIVO -->
-      <div class="live-session-container hidden" id="liveSessionOverlay">
-        <div class="live-session-header">
-          <div class="live-status-tag">
-            <span class="pulse-red"></span>
-            <strong id="liveSessionTitle">Sessão ao Vivo</strong>
-          </div>
-          <span class="live-timer" id="liveSessionTimer">00:00</span>
-        </div>
-        <div class="live-screen-viewport" id="liveViewport">
-          <div class="simulated-shared-screen" id="simulatedScreen">
-            <div class="mock-excel-bar">
-              <span class="excel-icon"><i class="fa-solid fa-file-excel"></i></span>
-              <span id="screenDocTitle">Planilha_Resolucao.xlsx — Tela Compartilhada</span>
-              <span class="live-badge">AO VIVO</span>
-            </div>
-            <div class="mock-excel-grid">
-              <div class="excel-col-header"><span></span><span>A</span><span>B</span><span>C</span><span>D</span>
-              </div>
-              <div class="excel-row"><span class="rh">1</span><span class="cell header">Cliente</span><span
-                  class="cell header">Status</span><span class="cell header">Valor</span><span
-                  class="cell header">Total</span></div>
-              <div class="excel-row"><span class="rh">2</span><span class="cell">João Silva</span><span
-                  class="cell green-txt">OK</span><span class="cell">R$ 150</span><span class="cell active-edit"
-                  id="mockCellFormula">=SOMA(C2:C5)</span></div>
-              <div class="excel-row"><span class="rh">3</span><span class="cell">Maria Souza</span><span
-                  class="cell green-txt">OK</span><span class="cell">R$ 280</span><span class="cell">R$ 430</span>
-              </div>
-              <div class="excel-row"><span class="rh">4</span><span class="cell">Carlos Lima</span><span
-                  class="cell orange-txt">Pendente</span><span class="cell">R$ 90</span><span class="cell">R$
-                  520</span>
-              </div>
-              <div class="mock-cursor" id="mockCursor">
-                <i class="fa-solid fa-arrow-pointer"></i>
-                <span class="cursor-label" id="cursorPartnerName">Ajudante (Gabriel)</span>
-              </div>
-            </div>
-          </div>
-          <div class="live-audio-waves" id="liveAudioWaves">
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <span class="voice-label" id="liveSpeakerName">Voz ativa: Gabriel</span>
-          </div>
-        </div>
-        <div class="live-controls-bar">
-          <button type="button" class="live-ctrl-btn" id="btnToggleMic" title="Microfone">
-            <i class="fa-solid fa-microphone"></i> <span id="micStatusText">Mic ON</span>
-          </button>
-          <button type="button" class="live-ctrl-btn active" id="btnToggleScreen" title="Compartilhar Tela">
-            <i class="fa-solid fa-desktop"></i> <span id="screenStatusText">Tela ON</span>
-          </button>
-          <button type="button" class="live-ctrl-btn" id="btnLiveAnnotate" title="Anotar">
-            <i class="fa-solid fa-pen"></i> <span>Anotar</span>
-          </button>
-          <button type="button" class="live-ctrl-btn end-call" id="btnEndLiveSession">
-            <i class="fa-solid fa-phone-slash"></i> <span>Encerrar</span>
-          </button>
-        </div>
-      </div>
-
       <div class="chat-messages" id="chatMessagesArea"></div>
       <div class="chat-input">
-        <button class="chat-attach" id="btnChatAttach"><i class="fa-solid fa-paperclip"></i></button>
-        <input type="text" id="chatInputText" placeholder="Mensagem..." autocomplete="off">
-        <button class="chat-send" id="btnSendChatMessage"><i class="fa-solid fa-paper-plane"></i></button>
+        <button class="chat-attach" id="btnChatAttach" title="Anexar arquivo ou foto"><i class="fa-solid fa-paperclip"></i></button>
+        <input type="file" id="chatFileInput" class="hidden" multiple accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.png,.jpg,.jpeg,.zip,.txt">
+        <input type="text" id="chatInputText" placeholder="Digite sua mensagem..." autocomplete="off">
+        <button class="chat-send" id="btnSendChatMessage" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
       </div>
     </div>
   </div>
@@ -804,6 +757,67 @@
         <button class="modal-close" id="btnCloseChatList"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="modal-body" id="chatListBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ONBOARDING AJUDANTE (HABILIDADES) -->
+  <div class="modal-overlay hidden" id="modalOnboarding">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Quais tarefas você sabe fazer?</h2>
+      </div>
+      <div class="modal-body">
+        <p class="onboarding-subtitle">Selecione tudo que você sabe fazer. Isso ajuda a gente a enviar os pedidos certos pra você!</p>
+        <div class="skills-grid" id="onboardingSkillsGrid">
+          <label class="skill-checkbox"><input type="checkbox" value="planilhas"><i class="fa-solid fa-table-cells-large"></i><span>Planilhas / Excel</span></label>
+          <label class="skill-checkbox"><input type="checkbox" value="curriculos"><i class="fa-solid fa-file-lines"></i><span>Currículos</span></label>
+          <label class="skill-checkbox"><input type="checkbox" value="convites"><i class="fa-solid fa-envelope-open-text"></i><span>Convites / Artes</span></label>
+          <label class="skill-checkbox"><input type="checkbox" value="design"><i class="fa-solid fa-palette"></i><span>Design / Logos</span></label>
+          <label class="skill-checkbox"><input type="checkbox" value="edicao"><i class="fa-solid fa-image"></i><span>Edição de Fotos</span></label>
+          <label class="skill-checkbox"><input type="checkbox" value="videos"><i class="fa-solid fa-film"></i><span>Edição de Vídeos</span></label>
+          <label class="skill-checkbox"><input type="checkbox" value="escrita"><i class="fa-solid fa-pen-fancy"></i><span>Escrita / Revisão</span></label>
+          <label class="skill-checkbox"><input type="checkbox" value="redes"><i class="fa-solid fa-share-nodes"></i><span>Redes Sociais</span></label>
+        </div>
+        <button class="btn btn-primary btn-block" id="btnSaveOnboarding"><i class="fa-solid fa-check"></i> Pronto, começar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AVALIAÇÃO -->
+  <div class="modal-overlay hidden" id="modalRating">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-star" style="color:#F59E0B"></i> Avaliar atendimento</h2>
+        <button class="modal-close" id="btnCloseRating"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img src="" alt="" id="ratingPartnerAvatar" class="rating-avatar">
+        <h3 id="ratingPartnerName" class="rating-name">Ajudante</h3>
+        <p class="rating-prompt">Como foi a experiência com esse ajudante?</p>
+        <div class="star-rating" id="starRating">
+          <i class="fa-solid fa-star" data-star="1"></i>
+          <i class="fa-solid fa-star" data-star="2"></i>
+          <i class="fa-solid fa-star" data-star="3"></i>
+          <i class="fa-solid fa-star" data-star="4"></i>
+          <i class="fa-solid fa-star" data-star="5"></i>
+        </div>
+        <span class="star-label" id="starLabel">Clique nas estrelas</span>
+        <textarea id="ratingComment" rows="3" placeholder="Deixe um comentário (opcional)..."></textarea>
+        <button class="btn btn-primary btn-block" id="btnSubmitRating"><i class="fa-solid fa-paper-plane"></i> Enviar avaliação</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL DETALHADO DO AJUDANTE -->
+  <div class="modal-overlay hidden" id="modalMakerProfile">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2>Perfil do Ajudante</h2>
+        <button class="modal-close" id="btnCloseMakerProfile"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="makerProfileBody">
+        <!-- Injetado via JS -->
+      </div>
     </div>
   </div>
 
